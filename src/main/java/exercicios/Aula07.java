@@ -1,9 +1,12 @@
 package exercicios;
 
 import exercicios.base.Aula;
-
+import java.util.Collections;
+import java.util.Comparator;
 import java.util.List;
 import java.util.function.Predicate;
+import java.util.stream.Collectors;
+
 
 /**
  * Esta é uma classe para você poder implementar as atividades propostas no README.
@@ -28,7 +31,11 @@ public class Aula07 extends Aula {
      * Este deve ser um predicado composto usando {@link Predicate#and(Predicate)}.
      * Você deve trocar o valor armazenado ao atributo para ele seguir a regra definida acima.
      */
-    private final Predicate<Estudante> mulheresAprovadas = null; //TODO: Atribua aqui o predicado composto com o filtro indicado acima
+    private final Predicate<Estudante> mulheres = Estudante::isMulher;
+    private final Predicate<Estudante> comCurso = Estudante::hasCurso;
+    private final Predicate<Estudante> aprovadas = Estudante::isAprovado;
+    private final Predicate<Estudante> mulheresAprovadas =
+            mulheres.and(comCurso).and(aprovadas);
 
     /**
      * Você pode chamar os métodos existentes e outros que você criar aqui,
@@ -37,13 +44,42 @@ public class Aula07 extends Aula {
      * do IntelliJ e selecione a opção "Run All Tests".
      */
     public Aula07() {
-        //TODO: Insira chamdas das funções existentes aqui, para você conferir como estão funcionando
+        System.out.printf(
+                "Total de mulheres aprovadas: %d%n",
+                getEstudantesMulheresAprovadas().size()
+        );
+
+        System.out.printf(
+                "Total de mulheres aprovadas (ordenadas por curso e nota): %d%n",
+                getEstudantesMulheresAprovadasOrdenadasPorCursoAndNota().size()
+        );
+
+        System.out.printf(
+                "Total de mulheres aprovadas (curso desc e nota cresc): %d%n",
+                getEstudantesMulheresAprovadasOrdenadasPorCursoDecrescenteAndNotaCrescente().size()
+        );
+
+        System.out.printf(
+                "Total de mulheres aprovadas (não ordenadas - modificável): %d%n",
+                getEstudantesMulheresAprovadasNaoOrdenadasModificavel().size()
+        );
+
+        System.out.printf(
+                "Total de mulheres aprovadas (curso desc e nota desc): %d%n",
+                getEstudantesMulheresAprovadasOrdenadasTotalmenteDecrescente().size()
+        );
+
+        System.out.printf(
+                "Total de mulheres aprovadas (curso cresc e nota desc): %d%n",
+                getEstudantesMulheresAprovadasOrdenadasPorCursoCrescenteAndNotaDecrescente().size()
+        );
     }
 
     /**
      * Veja o método construtor {@link #Aula06()}.
      */
     public static void main(String[] args) {
+
         new Aula07();
     }
 
@@ -56,8 +92,12 @@ public class Aula07 extends Aula {
      * @return uma Lista <b>NÃO-MODIFICÁVEL</b> de estudantes selecionados pelo predicado {@link #mulheresAprovadas}
      */
     public List<Estudante> getEstudantesMulheresAprovadas() {
-        // TODO: Você precisa implementar este método. Apague estas linhas e escreva o código correto.
-        return null;
+        return estudantes.stream()
+                .filter(mulheresAprovadas)
+                .collect(Collectors.collectingAndThen(
+                        Collectors.toList(),
+                        Collections::unmodifiableList
+                ));
     }
 
     /**
@@ -67,8 +107,15 @@ public class Aula07 extends Aula {
      * @return uma Lista <b>NÃO-MODIFICÁVEL</b> de estudantes selecionados pelo predicado {@link #mulheresAprovadas}
      */
     public List<Estudante> getEstudantesMulheresAprovadasOrdenadasPorCursoAndNota() {
-        // TODO: Você precisa implementar este método. Apague estas linhas e escreva o código correto.
-        return null;
+        return estudantes.stream()
+                .filter(mulheresAprovadas)
+                .sorted(Comparator
+                        .comparing((Estudante e) -> e.getCurso().getNome())
+                        .thenComparingDouble(Estudante::getNota))
+                .collect(Collectors.collectingAndThen(
+                        Collectors.toList(),
+                        Collections::unmodifiableList
+                ));
     }
 
     /**
@@ -78,8 +125,17 @@ public class Aula07 extends Aula {
      * @return uma Lista <b>NÃO-MODIFICÁVEL</b> de estudantes selecionados pelo predicado {@link #mulheresAprovadas}
      */
     public List<Estudante> getEstudantesMulheresAprovadasOrdenadasPorCursoDecrescenteAndNotaCrescente() {
-        // TODO: Você precisa implementar este método. Apague estas linhas e escreva o código correto.
-        return null;
+        return estudantes.stream()
+                .filter(mulheresAprovadas)
+                .sorted(
+                        Comparator
+                                .comparing((Estudante e) -> e.getCurso().getNome(), Comparator.reverseOrder())
+                                .thenComparingDouble(Estudante::getNota)
+                )
+                .collect(Collectors.collectingAndThen(
+                        Collectors.toList(),
+                        Collections::unmodifiableList
+                ));
     }
 
     /**
@@ -90,10 +146,10 @@ public class Aula07 extends Aula {
      * @return uma Lista <b>MODIFICÁVEL</b> de estudantes selecionados pelo predicado {@link #mulheresAprovadas}
      */
     public List<Estudante> getEstudantesMulheresAprovadasNaoOrdenadasModificavel() {
-        // TODO: Você precisa implementar este método. Apague estas linhas e escreva o código correto.
-        return null;
+        return estudantes.stream()
+                .filter(mulheresAprovadas)
+                .collect(Collectors.toList());
     }
-
     /**
      * Obtém uma Lista com os mesmos filtros do método {@link #getEstudantesMulheresAprovadas()},
      * mas ordenada de forma decrescente tanto pelo nome do curso quanto pela nota.
@@ -101,8 +157,16 @@ public class Aula07 extends Aula {
      * @return uma Lista <b>NÃO-MODIFICÁVEL</b> de estudantes selecionados pelo predicado {@link #mulheresAprovadas}
      */
     public List<Estudante> getEstudantesMulheresAprovadasOrdenadasTotalmenteDecrescente() {
-        // TODO: Você precisa implementar este método. Apague estas linhas e escreva o código correto.
-        return null;
+        return estudantes.stream()
+                .filter(mulheresAprovadas)
+                .sorted(Comparator
+                        .comparing((Estudante e) -> e.getCurso().getNome(), Comparator.reverseOrder())
+                        .thenComparing(Comparator.comparingDouble(Estudante::getNota).reversed()))
+                .collect(Collectors.collectingAndThen(
+                        Collectors.toList(),
+                        Collections::unmodifiableList
+                ));
+
     }
 
     /**
@@ -112,7 +176,14 @@ public class Aula07 extends Aula {
      * @return uma Lista <b>NÃO-MODIFICÁVEL</b> de estudantes selecionados pelo predicado {@link #mulheresAprovadas}
      */
     public List<Estudante> getEstudantesMulheresAprovadasOrdenadasPorCursoCrescenteAndNotaDecrescente() {
-        // TODO: Você precisa implementar este método. Apague estas linhas e escreva o código correto.
-        return null;
+        return estudantes.stream()
+                .filter(mulheresAprovadas)
+                .sorted(Comparator
+                        .comparing((Estudante e) -> e.getCurso().getNome())
+                        .thenComparing(Comparator.comparingDouble(Estudante::getNota).reversed()))
+                .collect(Collectors.collectingAndThen(
+                        Collectors.toList(),
+                        Collections::unmodifiableList
+                ));
     }
 }
