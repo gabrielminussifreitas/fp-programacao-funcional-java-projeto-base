@@ -76,7 +76,7 @@ public class Aula07 extends Aula {
     }
 
     /**
-     * Veja o método construtor {@link #Aula06()}.
+     * Veja o método construtor {@link #Aula07()}.
      */
     public static void main(String[] args) {
 
