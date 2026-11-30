@@ -3,6 +3,7 @@ package exercicios;
 import exercicios.base.Aula;
 import lombok.NonNull;
 
+import java.util.NoSuchElementException;
 import java.util.stream.Stream;
 
 /**
@@ -20,7 +21,6 @@ import java.util.stream.Stream;
  * @author Manoel Campos da Silva Filho
  */
 public class Aula04 extends Aula {
-
     /**
      * Você pode chamar os métodos existentes e outros que você criar aqui,
      * incluir prints e fazer o que desejar neste método para conferir os valores retornados pelo seu método.
@@ -39,7 +39,6 @@ public class Aula04 extends Aula {
         System.out.printf("Total dos homens do curso de %s: %d%n", curso.getNome(), totalEstudantesCursoAndSexo(estudantes.stream(), curso, homem));
         System.out.printf("Total das mulheres do curso de %s: %d%n", curso.getNome(), totalEstudantesCursoAndSexo(estudantes.stream(), curso, mulher));
     }
-
     /**
      * Veja o método construtor {@link #Aula04()}.
      */
@@ -48,29 +47,41 @@ public class Aula04 extends Aula {
     }
 
     protected double maiorNotaCursoAndSexo(@NonNull final Stream<Estudante> stream, @NonNull final Curso curso, final char sexo) {
-        // TODO: Você precisa implementar este método. Apague estas linhas e escreva o código correto.
-        return -1;
+        return stream
+                .filter(Estudante::hasCurso)
+                .filter(e -> e.getCurso().equals(curso))
+                .filter(e -> e.getSexo() == sexo)
+                .mapToDouble(Estudante::getNota)
+                .max()
+                .orElseThrow(() -> new NoSuchElementException("Não há estudantes para o curso e sexo informados."));
     }
-
     protected long totalEstudantesCursoAndSexo(@NonNull final Stream<Estudante> stream, @NonNull final Curso curso, final char sexo) {
-        // TODO: Você precisa implementar este método. Apague estas linhas e escreva o código correto.
-        return -1;
+        return stream
+                .filter(Estudante::hasCurso)
+                .filter(e -> e.getCurso().equals(curso))
+                .filter(e -> e.getSexo() == sexo)
+                .count();
     }
 
     protected double mediaNotaTodosEstudantesCurso(@NonNull final Stream<Estudante> stream, @NonNull final Curso curso){
-        // TODO: Você precisa implementar este método. Apague estas linhas e escreva o código correto.
-        return -1;
+        return stream
+                .filter(Estudante::hasCurso)
+                .filter(e -> e.getCurso().equals(curso))
+                .mapToDouble(Estudante::getNota)
+                .average()
+                .orElseThrow(() -> new NoSuchElementException("Não há estudantes no curso informado."));
     }
-
     protected double maiorNotaTodosEstudantes(@NonNull final Stream<Estudante> stream){
-        // TODO: Você precisa implementar este método. Apague estas linhas e escreva o código correto.
-        return -1;
+        return stream
+                .mapToDouble(Estudante::getNota)
+                .max()
+                .orElseThrow(() -> new NoSuchElementException("Não há estudantes na stream."));
     }
-
-
     protected double maiorNotaHomens(@NonNull final Stream<Estudante> stream){
-        // TODO: Você precisa implementar este método. Apague estas linhas e escreva o código correto.
-        return -1;
+        return stream
+                .filter(e -> e.getSexo() == 'M')
+                .mapToDouble(Estudante::getNota)
+                .max()
+                .orElseThrow(() -> new NoSuchElementException("Não há estudantes homens na stream."));
     }
 }
-
